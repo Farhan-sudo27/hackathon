@@ -742,6 +742,7 @@ body > a[href="./sell.html"]{
         <p id="emptyMessage">No products match your search.</p>
         <button type="button" id="clearFilters">Clear Filters</button>
     </div>
+    <p style="grid-column: 1/-1; text-align: center;"  id="loadingMessage">Loading products...</p>
     <div id="productList" class="container"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -754,6 +755,7 @@ body > a[href="./sell.html"]{
     const categories = document.getElementById("categories");
     const searchBtn = document.getElementById("searchBtn");
     const clearFilters = document.getElementById("clearFilters");
+    const loadingMessage = document.getElementById("loadingMessage");
     const noProductMessage = document.getElementById("noProductMessage");
     const goToTopBtn = document.getElementById("go-to-top");
     const logo = document.getElementById("logo");
@@ -855,9 +857,15 @@ body > a[href="./sell.html"]{
       } 
     }
     async function start(){
-      products = await loadProducts();
-      updateOrderedProducts();
-      renderProducts(orderedProducts);
+      loadingMessage.style.display = 'grid';
+      try{
+        products = await loadProducts();
+        updateOrderedProducts();
+        renderProducts(orderedProducts);
+      }finally{
+        loadingMessage.style.display = 'none';
+      }
+      
     }
     document.addEventListener("DOMContentLoaded", start);
     function renderProducts(list) {
