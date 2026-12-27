@@ -1,4 +1,4 @@
-const products = [
+const fallbackProducts = [
     //FK GADGETS
     {"id" : 1,
      "image" : "./public/fk-gadgets-iphone11-240000-64gb.jpg",

@@ -743,7 +743,8 @@ body > a[href="./sell.html"]{
         <button type="button" id="clearFilters">Clear Filters</button>
     </div>
     <div id="productList" class="container"></div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script src="products.js"></script>
 <script>
     const template = document.getElementById("cardTemplate");
@@ -796,18 +797,69 @@ body > a[href="./sell.html"]{
         }
         return fresh;
     }
-      const order = getShopOrder();
-      const orderedProducts = [...products].sort(function(a,b){
-        return order.indexOf(a.id) - order.indexOf(b.id);
-      })
+    const db = window.supabase
+          ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+          : null;
+    let products = [];
+    let orderedProducts = [];
 
+    function updateOrderedProducts(){
+      const order = getShopOrder();
+      orderedProducts = [...products].sort(function(a, b){
+        return order.indexOf(a.id) - order.indexOf(b.id);
+      });
+    }
       logo.addEventListener("click",()=>{
         const myWhatsapp = "2347053070155";
         const myMessage = "Hello!, I'm interested in listing my products on your marketplace. Could you please let me know how to get started?";
         window.location.href = buildWhatsappLink(myWhatsapp,myMessage);
       })
     
-    renderProducts(orderedProducts);
+    
+    function normalize(row) {
+      return {
+        id: row.id,
+        name: row.name,
+        price: Number(row.price),
+        oldPrice: row.old_price === null ? null : Number(row.old_price),
+        category: row.category,
+        image: row.image,
+        description: row.description,
+        stock: row.stock,
+        seller: row.seller,
+        sellerLogo: row.seller_logo,
+        whatsapp: row.whatsapp,
+        createdAt: row.created_at
+      };
+    }
+    
+    async function loadProducts() {
+      try{
+        if(!db) throw new Error("Supabase Unavailable!");
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 5000);
+        const { data, error } = await db
+          .from("products")
+          .select("*")
+          .eq("approved", true)
+          .order("id", {ascending: true})
+          .abortSignal(controller.signal);
+        if(error) throw error;
+
+        // console.log("Supabase products: ", data);
+        return data.map(normalize);
+
+      }catch(error){
+        console.error("Using fallback: ", error);
+        return fallbackProducts;
+      } 
+    }
+    async function start(){
+      products = await loadProducts();
+      updateOrderedProducts();
+      renderProducts(orderedProducts);
+    }
+    document.addEventListener("DOMContentLoaded", start);
     function renderProducts(list) {
         productList.textContent = "";
         list.forEach(function (product) {
