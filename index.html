@@ -917,7 +917,7 @@ body > a[href="./sell.html"]{
             if(hoursSinceCreated > 23){
               card.querySelector(".new").style.display = "none";
             }
-            if(product.rating === 0 && product.reviews === 0){
+            if(!product.rating && !product.reviews){
               card.querySelector(".rating-and-reviews").style.display = "none";
             }else{
               card.querySelector(".rating-and-reviews").style.display = "flex";
