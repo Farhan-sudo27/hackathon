@@ -281,7 +281,7 @@ const products = [
      "whatsapp" : "2347041439976",
      "createdAt" : "2026-12-24T14:02:10.368Z",
     },
-    {"id" : 19,
+    {"id" : 20,
      "image" : "./public/affordabless-boscon-electric-jug-8k.jpg",
      "name" : "Boscon Electric Jug",
      "seller" : "Affordabless",
